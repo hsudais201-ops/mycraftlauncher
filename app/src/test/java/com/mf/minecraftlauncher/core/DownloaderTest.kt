@@ -1,6 +1,5 @@
 package com.mf.minecraftlauncher.core
 
-import com.sun.net.httpserver.HttpServer
 import java.io.File
 import java.net.InetSocketAddress
 import java.net.URL
@@ -13,7 +12,7 @@ import org.junit.Test
 
 /** Runs against a real HTTP server on this machine (plain http only because it is localhost; the policy is test-only). */
 class DownloaderTest {
-    private lateinit var server: HttpServer
+    private lateinit var server: LocalHttpServer
     private lateinit var root: File
     private val hits = AtomicInteger()
     private val body = ByteArray(200_000) { (it * 31).toByte() }
@@ -26,7 +25,7 @@ class DownloaderTest {
 
     @Before fun start() {
         root = java.nio.file.Files.createTempDirectory("dl").toFile()
-        server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server = LocalHttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
         server.createContext("/ok") { e -> hits.incrementAndGet(); e.sendResponseHeaders(200, body.size.toLong()); e.responseBody.use { it.write(body) } }
         server.createContext("/flaky") { e ->
             if (hits.incrementAndGet() < 3) { e.sendResponseHeaders(503, -1) }

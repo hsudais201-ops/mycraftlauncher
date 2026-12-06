@@ -2,7 +2,6 @@ package com.mf.minecraftlauncher.core
 
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
-import com.sun.net.httpserver.HttpServer
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.InetSocketAddress
@@ -56,7 +55,7 @@ fun goodPackage(id: String, version: String = "1.0.0", screen: String = "test_sc
  * (no connection to the store); [gate] lets a test stop a download halfway.
  */
 class StoreFixture : AutoCloseable {
-    private val server: HttpServer = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+    private val server: LocalHttpServer = LocalHttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
     private val files = ConcurrentHashMap<String, ByteArray>()
     val down = AtomicBoolean(false)
     val hits = AtomicInteger()

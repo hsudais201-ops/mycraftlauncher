@@ -1,6 +1,5 @@
 package com.mf.minecraftlauncher.core
 
-import com.sun.net.httpserver.HttpServer
 import java.io.File
 import java.net.InetSocketAddress
 import java.security.MessageDigest
@@ -15,7 +14,7 @@ import org.junit.Test
  * shape of Mojang's files; nothing here was copied from Mojang's servers.
  */
 class InstallerTest {
-    private lateinit var server: HttpServer
+    private lateinit var server: LocalHttpServer
     private lateinit var root: File
     private val files = ConcurrentHashMap<String, ByteArray>()
     private val requests = ConcurrentHashMap<String, Int>()
@@ -33,7 +32,7 @@ class InstallerTest {
 
     @Before fun start() {
         root = java.nio.file.Files.createTempDirectory("inst").toFile()
-        server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server = LocalHttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
         server.createContext("/") { e ->
             val path = e.requestURI.path
             requests.merge(path, 1, Int::plus)
