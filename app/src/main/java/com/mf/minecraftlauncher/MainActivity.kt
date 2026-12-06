@@ -65,7 +65,7 @@ class MainActivity : Activity() {
     companion object {
         /** A sentence the game screen leaves for the player when it sends them back here. */
         const val EXTRA_MESSAGE = "message"
-        private const val SOURCE_URL = "https://github.com/hsudais201-ops/mycraftlauncher-"
+        private const val SOURCE_URL = "https://github.com/hsudais201-ops/mycraftlauncher"
     }
 
     private lateinit var services: Services

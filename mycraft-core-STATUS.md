@@ -1,7 +1,7 @@
 # MyCraftLauncher: status (honest)
 
-Last updated 2026-10-31. This file lists what was actually run, what was not, and what is blocked. Nothing here is a claim
-that the app plays Minecraft on a phone: **it has never been built into an APK and never run on a phone.**
+Last updated 2026-12-06. This file lists what was actually run, what was not, and what is blocked. Nothing here is a claim
+that the app plays Minecraft on a phone: **GitHub's build machine has built it into signed APKs, but it has never been run on a phone.**
 
 ## PASS (run in the cloud workspace where this was written)
 
@@ -19,22 +19,20 @@ that the app plays Minecraft on a phone: **it has never been built into an APK a
 | Mutation check of the start-command assembler: 87 deliberate bugs, one at a time | A script changes one line of the launcher's code and the tests must fail | all 87 caught (one needed an extra test, added) |
 | Mutation check of the small helper classes (key map, options file, DNS file, RAM rules, version ids, launch request, engine paths, JNA store, core): 166 deliberate bugs | same | all 166 accounted for. 155 were caught at once. 8 slipped through and a test was added for each (key constants, version ids with + or capital letters, two log file names, an error message, a file-name check in the JNA unpacker); all 8 are caught now. 1 was only a failed compile in the batch and is caught on a rerun. 1 changes nothing (a directory skip that the filter right after it makes redundant). 1 cannot be built (the compiler needs that null check). This shows these tests notice these 166 changes, not that no bug exists |
 | Gradle build script (`app/build.gradle.kts`) | Evaluated with Gradle 8.14.3 against a stand-in for the Android plugin: it parses; a build without engine files stops with "engine files are missing … run scripts/sync-engine.sh"; the same build passes when the files exist; `-Darch=bogus` is refused; unit tests do not need the engine files | PASS **against the stand-in only** |
+| **GitHub Actions build** (`.github/workflows/android-build.yml`, run 47674179934, commit b088118, 2026-12-06), with the real Android Gradle Plugin, SDK 35 and NDK 25 | Pushed the branch `from-scratch-core` to GitHub and let the workflow run | **PASS** after one fix and one re-run. Unit tests and the library checksum check passed on GitHub's machine. The app's Kotlin, the engine's native C code and the resources compiled. The workflow produced the `arm64`, `arm` and `universal` APKs, `apksigner verify` accepted each one (APK Signature Scheme v2, one signer), and the universal APK contains `libpojavexec.so` and `libexithook.so` for both phone types. The first attempt found a real problem: three test files used the JDK's built-in web server class, which Android's test setup cannot see, so the tests did not compile there. They now use `LocalHttpServer`, a small test server made from plain sockets, and all 565 tests pass locally and on GitHub. On the first attempt the `arm64` and `arm` jobs also failed because Maven Central answered 429 (too many requests) to three builds starting at once; the re-run of those two jobs passed. An APK that builds is not an APK that plays |
 
 ## NOT RUN
 
-- A Gradle build with the real Android Gradle Plugin (no access to it from the workspace). The Android-specific parts of the build files, the manifest and the resources are unproven.
-- The native build of the engine's C code with the NDK.
-- Any APK. **None exists.**
+- Installing an APK on a phone. The APKs exist only as GitHub build outputs; nobody has installed one.
 - Anything on a phone: starting the game's Java VM, rendering, touch controls on a real screen, sound, the screens themselves. That includes the **Features button, the bottom sheet, the Feature Store screen, the Server Stats and Social Hub screens and the delete dialog**: they type-check against the real `android-34.jar` and the logic behind them is tested, but nobody has seen them drawn, tapped or scrolled. Their XML resources (icons, slide animation) were checked only as well-formed XML, not compiled with `aapt2`.
-- The Feature Store on the internet: the app reads `https://raw.githubusercontent.com/hsudais201-ops/mycraftlauncher-/main/store/catalog.json`, which does not exist until `store/` is pushed to the `main` branch of that repository. Until then the store screen shows its error screen with Retry (no list has been saved yet to fall back on).
+- The Feature Store on the internet: the app reads `https://raw.githubusercontent.com/hsudais201-ops/mycraftlauncher/main/store/catalog.json`, which does not exist until `store/` is on the `main` branch of that repository (today only the branch `from-scratch-core` has it). Until then the store screen shows its error screen with Retry (no list has been saved yet to fall back on).
 - Server Stats against real public servers, and Social Hub's friends status in real use.
 - A real download from Mojang's servers (the tests use a local test server shaped like Mojang's).
 - Decompressing the engine's `.tar.xz` Java runtimes (the tests use gzip), and running `libunpack200` from the app.
-- The GitHub build workflow (`.github/workflows/android-build.yml`).
 
 ## BLOCKED
 
-- Pushing this repository to GitHub, and with it the build workflow that would make an APK: this session is not linked to GitHub with write access. Link GitHub (claude.ai → Settings → Connectors → GitHub, allow the repository `mycraftlauncher-`) and the work can be pushed and built.
+- Merging `from-scratch-core` into `main` (which also publishes `store/`): not done yet, because it changes the repository's main branch and was not asked for.
 
 ## Not built, by design or for lack of time
 

@@ -28,7 +28,7 @@ import java.util.concurrent.ThreadFactory
 class FeatureServices private constructor(appContext: Context) {
     companion object {
         /** Where the store is published: `catalog.json`, `packages/` and `icons/` below this address. */
-        const val STORE_BASE_URL = "https://raw.githubusercontent.com/hsudais201-ops/mycraftlauncher-/main/store/"
+        const val STORE_BASE_URL = "https://raw.githubusercontent.com/hsudais201-ops/mycraftlauncher/main/store/"
 
         @Volatile
         private var instance: FeatureServices? = null

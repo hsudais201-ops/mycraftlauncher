@@ -1,7 +1,7 @@
 # The Feature Store
 
 This folder is what the launcher downloads its **Features** from. The app's store screen reads
-`https://raw.githubusercontent.com/hsudais201-ops/mycraftlauncher-/main/store/catalog.json`, so the store is "live" as
+`https://raw.githubusercontent.com/hsudais201-ops/mycraftlauncher/main/store/catalog.json`, so the store is "live" as
 soon as this folder is on the `main` branch of the repository. Until then the store screen in the app shows its error
 screen with a Retry button (or the saved list, if it was loaded once before).
 

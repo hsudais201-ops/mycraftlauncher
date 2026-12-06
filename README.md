@@ -3,9 +3,9 @@
 A Minecraft: Java Edition launcher for Android phones. **Owner: MF.**
 
 > **Honest status.** The launcher's own logic is written and covered by 565 unit tests that pass. The Android app around
-> it (screens, game window, build files) is written and compiles against the Android SDK's type stubs, but **it has never
-> been built with Gradle and never been run on a phone by the person who wrote it.** No APK exists until the GitHub
-> workflow in this repository builds one, and even then "it builds" is not "it plays". Read
+> it (screens, game window, build files) was built by the GitHub workflow in this repository on 2026-12-06: the app code and
+> the native engine compiled, the unit tests passed there, and signed APKs came out. **It has never been run on a phone by
+> the person who wrote it**, and "it builds" is not "it plays". Read
 > [`mycraft-core-STATUS.md`](mycraft-core-STATUS.md) for the exact pass / fail / not-run list.
 
 ## What it is
@@ -32,17 +32,17 @@ from Mojang's servers.
 
 ## Getting an APK
 
-There is no APK in this repository. To have one built:
+No APK file is stored in this repository; GitHub builds them. To get one:
 
-1. Push this repository to GitHub.
-2. Open the **Actions** tab, choose **MyCraftLauncher build** and run it (or push a change).
-3. When the run is green, download one artifact from it:
+1. Open the **Actions** tab and choose the newest green **MyCraftLauncher build** run (a change to the app code starts one
+   by itself; you can also start one with **Run workflow**).
+2. Under **Artifacts** at the bottom of that run, download one:
    - `MyCraftLauncher-arm64-apk` — for 64-bit phones (most phones from the last years),
    - `MyCraftLauncher-arm-apk` — for 32-bit phones (some older and Android Go phones),
    - `MyCraftLauncher-universal-apk` — contains both, much larger.
-4. Unzip it, copy the `.apk` to the phone and open it (Android asks to allow installing from this source).
+3. Unzip it, copy the `.apk` to the phone and open it (Android asks to allow installing from this source).
 
-If a run is red, the log shows the first error; the build files were never run, so a first red run is likely and normal.
+If a run is red, the log shows the first error. Artifacts are kept for 30 days. (One run once failed only because Maven Central briefly answered "too many requests"; running the failed jobs again fixed it.)
 
 ## What works, what does not (by design, today)
 
