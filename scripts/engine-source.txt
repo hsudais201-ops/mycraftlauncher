@@ -1,0 +1,8 @@
+# Where the game engine comes from. Read by scripts/sync-engine.sh.
+#
+# The engine is the part that makes a Java game run inside an Android app: the Java runtimes, the LWJGL window/graphics/audio
+# bindings, the graphics translation layers (GL4ES, "Krypton") and the native start-up code in C. It is taken unchanged from
+# the open-source launcher below (GPL-3.0), at one exact commit. Changing the commit changes the engine, so do it on purpose
+# and test the game afterwards.
+repository=https://github.com/ZalithLauncher/zalithlauncher2.git
+commit=0101ab2469aa972921bfa3b791c4df3b2e27c7d2

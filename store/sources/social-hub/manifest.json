@@ -1,0 +1,8 @@
+{
+  "id": "social-hub",
+  "name": "Social Hub",
+  "description": "Keep a friends list and see which friends are online on the servers you add. Online means a server lists the friend's name; servers show only some of their players.",
+  "version": "1.0.0",
+  "entryScreen": "social_hub",
+  "icon": "icon.png"
+}

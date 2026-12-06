@@ -1,0 +1,26 @@
+# Build output and tool state
+/build/
+/app/build/
+/.gradle/
+/.kotlin/
+/local.properties
+/.idea/
+*.iml
+.cxx/
+.externalNativeBuild/
+*.apk
+*.aab
+
+# The game engine's files are copied in by scripts/sync-engine.sh from the commit named in scripts/engine-source.txt.
+# They are not stored in this repository (see README.md).
+/.engine-src/
+/app/src/main/jni/
+/app/src/main/jniLibs/
+/app/src/main/assets/runtimes/
+/app/src/main/assets/app_runtime/
+/app/src/main/assets/components/
+/app/src/main/assets/licenses/
+/app/src/main/assets/engine-source.txt
+
+# The public sideload signing key is kept as text in app/sideload.jks.base64; the build restores the binary file.
+/app/sideload.jks

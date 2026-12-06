@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "features": [
+    {
+      "id": "server-stats",
+      "name": "Server Stats",
+      "description": "See live status, player count and ping for the Minecraft servers you save. Every server is asked directly, over the same protocol the game uses.",
+      "version": "1.0.0",
+      "entryScreen": "server_stats",
+      "icon": "icons/server-stats.png",
+      "iconSha256": "2225b4101903aceaeb5badb7dc7a7c76d7aaf9a7ad790571cf7e2be27da851fb",
+      "iconSize": 3206,
+      "package": "packages/server-stats-1.0.0.zip",
+      "packageSha256": "0f24cd8f633ad16bdbcf35417f783cb2938acefbcaad194547975cc89d868ce1",
+      "packageSize": 3610
+    },
+    {
+      "id": "social-hub",
+      "name": "Social Hub",
+      "description": "Keep a friends list and see which friends are online on the servers you add. Online means a server lists the friend's name; servers show only some of their players.",
+      "version": "1.0.0",
+      "entryScreen": "social_hub",
+      "icon": "icons/social-hub.png",
+      "iconSha256": "ffe3e7b1af1655f18de3e4d8c0430fb27084717b448bed3d95a5c607db9f1b09",
+      "iconSize": 5209,
+      "package": "packages/social-hub-1.0.0.zip",
+      "packageSha256": "48acddcbc73424c52288624b3ec59fd16af2067327bce2bd922419f5c68afd99",
+      "packageSize": 5620
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "server-stats",
+  "name": "Server Stats",
+  "description": "See live status, player count and ping for the Minecraft servers you save. Every server is asked directly, over the same protocol the game uses.",
+  "version": "1.0.0",
+  "entryScreen": "server_stats",
+  "icon": "icon.png"
+}
