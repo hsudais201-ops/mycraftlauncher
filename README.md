@@ -32,7 +32,9 @@ from Mojang's servers.
 
 ## Getting an APK
 
-No APK file is stored in this repository; GitHub builds them. To get one:
+No APK file is stored in the source tree; GitHub builds them. The quickest way to get one is the **Releases** page of this
+repository: open **MyCraftLauncher test build** and tap one of the `.apk` files (`arm64` for most phones). It is replaced
+by every new build of the `main` branch. The other way is the build run itself:
 
 1. Open the **Actions** tab and choose the newest green **MyCraftLauncher build** run (a change to the app code starts one
    by itself; you can also start one with **Run workflow**).

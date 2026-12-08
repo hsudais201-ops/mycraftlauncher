@@ -60,8 +60,13 @@ jobs:
         run: python3 -I scripts/verify_library_checksums.py
       - name: Check that the Feature Store files match their sources
         run: python3 -I scripts/build_store.py --check
-      - name: Run unit tests
-        run: gradle --no-daemon testDebugUnitTest
+      - name: Run unit tests (one more try if the first fails, in case Maven Central briefly refused a download)
+        run: |
+          gradle --no-daemon testDebugUnitTest || {
+            echo "The first attempt failed. Waiting a minute and trying once more."
+            sleep 60
+            gradle --no-daemon testDebugUnitTest
+          }
       - name: Upload unit-test reports even on failure
         if: always()
         uses: actions/upload-artifact@v4
@@ -108,8 +113,14 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Build the release APK
-        run: gradle --no-daemon -Darch=${{ matrix.variant == 'universal' && 'all' || matrix.variant }} assembleRelease
+      - name: Build the release APK (one more try if the first fails, in case Maven Central briefly refused a download)
+        run: |
+          build() { gradle --no-daemon -Darch=${{ matrix.variant == 'universal' && 'all' || matrix.variant }} assembleRelease; }
+          build || {
+            echo "The first attempt failed. Waiting a minute and trying once more."
+            sleep 60
+            build
+          }
       - name: Name the APK and check its signature
         run: |
           set -euo pipefail
@@ -118,7 +129,14 @@ jobs:
           cp "$apk" "MyCraftLauncher-${{ matrix.variant }}.apk"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "MyCraftLauncher-${{ matrix.variant }}.apk"
           ls -l "MyCraftLauncher-${{ matrix.variant }}.apk"
-          unzip -l "MyCraftLauncher-${{ matrix.variant }}.apk" | grep -E 'lib/.*/(libpojavexec|libexithook)\.so' || { echo "native engine libraries are missing from the APK"; exit 1; }
+          unzip -l "MyCraftLauncher-${{ matrix.variant }}.apk" | grep -E ' lib/' | awk '{print $1, $4}'
+          missing=0
+          for abi in $(echo "${{ matrix.abis }}" | tr ',' ' '); do
+            for lib in libpojavexec libpojavexec_awt libexithook; do
+              unzip -l "MyCraftLauncher-${{ matrix.variant }}.apk" | grep -q " lib/$abi/$lib\.so" || { echo "MISSING: $lib.so for $abi"; missing=1; }
+            done
+          done
+          test "$missing" = 0 || { echo "native engine libraries are missing from the APK"; exit 1; }
       - name: Upload the APK
         uses: actions/upload-artifact@v4
         with:
@@ -126,3 +144,39 @@ jobs:
           path: MyCraftLauncher-${{ matrix.variant }}.apk
           if-no-files-found: error
           retention-days: 30
+
+  release:
+    name: Publish the APKs on the Releases page
+    needs: apk
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Download the three APKs built above
+        uses: actions/download-artifact@v4
+        with:
+          pattern: MyCraftLauncher-*-apk
+          merge-multiple: true
+          path: apks
+      - name: Publish them as the newest test build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          ls -l apks
+          {
+            echo "Unofficial Modified Version. A test build made by GitHub from commit ${GITHUB_SHA:0:7}."
+            echo
+            echo "Which file to install:"
+            echo "- MyCraftLauncher-arm64.apk: most phones from the last few years. Try this one first."
+            echo "- MyCraftLauncher-arm.apk: older 32-bit phones."
+            echo "- MyCraftLauncher-universal.apk: both kinds in one larger file."
+            echo
+            echo "These files were built and signed by the build workflow in this repository. They have not been run on a phone by the person who wrote the code, so treat the first install as a test."
+            echo "They are signed with the public sideload key described in the README: it keeps updates installing over each other but is not a secret, so only install files you got from this page."
+          } > notes.md
+          gh release delete latest-build --cleanup-tag --yes 2>/dev/null || true
+          gh release create latest-build apks/*.apk --target "$GITHUB_SHA" --prerelease --title "MyCraftLauncher test build" --notes-file notes.md
